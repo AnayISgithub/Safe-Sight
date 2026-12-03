@@ -657,7 +657,9 @@ with camera_tab:
             mode=WebRtcMode.SENDRECV,
             video_processor_factory=lambda: LiveDetectionProcessor(confidence),
             media_stream_constraints={"video": True, "audio": False},
-            rtc_configuration={"iceServers": []},
+            rtc_configuration={
+                "iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]
+            },
             async_processing=True,
         )
         if camera_context.video_processor is not None:

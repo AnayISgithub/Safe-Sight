@@ -29,6 +29,8 @@ Use the **Image**, **Video**, and **Live camera** tabs to select an input mode. 
 
 When opening the app from a phone, use a trusted HTTPS address. Browsers block live camera access on plain HTTP LAN addresses such as `http://192.168.x.x`; in that case, the Live camera tab offers a still-photo capture fallback.
 
+The live camera uses a public STUN server to establish its WebRTC connection when deployed remotely. Networks that block WebRTC/UDP may still require a TURN relay.
+
 ### Enable live camera on a phone over Wi-Fi
 
 On Windows, install [mkcert](https://github.com/FiloSottile/mkcert), then run these commands from the app folder (replace `192.168.1.3` with the computer's current LAN IP):
