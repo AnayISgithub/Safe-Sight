@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from collections.abc import Mapping
 from fractions import Fraction
 from hashlib import sha256
 from inspect import signature
@@ -12,6 +13,7 @@ from urllib.parse import urlsplit
 import av
 import cv2
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 from PIL import Image
 from streamlit.runtime.scriptrunner import get_script_run_ctx
 from ultralytics import YOLO
@@ -352,6 +354,43 @@ def load_model():
     return YOLO(str(MODEL_PATH))
 
 
+def build_rtc_configuration():
+    ice_servers = [{"urls": ["stun:stun.l.google.com:19302"]}]
+    try:
+        turn_settings = st.secrets.get("turn")
+    except StreamlitSecretNotFoundError:
+        turn_settings = None
+
+    if turn_settings is None:
+        return {"iceServers": ice_servers}, False
+    if not isinstance(turn_settings, Mapping):
+        raise ValueError("The [turn] Streamlit secret must be a table.")
+
+    urls = turn_settings.get("urls")
+    if isinstance(urls, str):
+        urls = [urls]
+    username = turn_settings.get("username")
+    credential = turn_settings.get("credential")
+    if (
+        not isinstance(urls, list)
+        or not urls
+        or not all(isinstance(url, str) and url.strip() for url in urls)
+        or not isinstance(username, str)
+        or not username.strip()
+        or not isinstance(credential, str)
+        or not credential.strip()
+    ):
+        raise ValueError(
+            "Configure [turn].urls, [turn].username, and [turn].credential "
+            "in Streamlit Secrets."
+        )
+
+    ice_servers.append(
+        {"urls": urls, "username": username, "credential": credential}
+    )
+    return {"iceServers": ice_servers}, True
+
+
 def show_image(image, caption):
     if "width" in signature(st.image).parameters:
         st.image(image, caption=caption, width="stretch")
@@ -652,14 +691,18 @@ with camera_tab:
     }
 
     if is_secure_origin:
+        rtc_configuration, turn_enabled = build_rtc_configuration()
+        if not turn_enabled:
+            st.info(
+                "This connection is using STUN only. If the video stays black, "
+                "configure a TURN relay in Streamlit Secrets."
+            )
         camera_context = webrtc_streamer(
             key="live-camera-detection",
             mode=WebRtcMode.SENDRECV,
             video_processor_factory=lambda: LiveDetectionProcessor(confidence),
             media_stream_constraints={"video": True, "audio": False},
-            rtc_configuration={
-                "iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]
-            },
+            rtc_configuration=rtc_configuration,
             async_processing=True,
         )
         if camera_context.video_processor is not None:

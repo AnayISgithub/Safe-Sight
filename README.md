@@ -29,7 +29,19 @@ Use the **Image**, **Video**, and **Live camera** tabs to select an input mode. 
 
 When opening the app from a phone, use a trusted HTTPS address. Browsers block live camera access on plain HTTP LAN addresses such as `http://192.168.x.x`; in that case, the Live camera tab offers a still-photo capture fallback.
 
-The live camera uses a public STUN server to establish its WebRTC connection when deployed remotely. Networks that block WebRTC/UDP may still require a TURN relay.
+The live camera uses a public STUN server by default. If a network blocks a direct WebRTC connection, configure a TURN relay in Streamlit Community Cloud under **Settings → Secrets**. TURN relays the camera video through the provider, so use a provider you trust. Add this TOML structure, replacing the placeholders with credentials from that provider:
+
+```toml
+[turn]
+urls = [
+  "turn:YOUR_TURN_HOST:3478?transport=udp",
+  "turns:YOUR_TURN_HOST:443?transport=tcp",
+]
+username = "YOUR_TURN_USERNAME"
+credential = "YOUR_TURN_CREDENTIAL"
+```
+
+Use only the URL(s) supported by your provider; the TLS/TCP port 443 option can help on networks that block UDP. Never commit TURN credentials to GitHub. The app combines the configured TURN server with the default STUN server.
 
 ### Enable live camera on a phone over Wi-Fi
 
