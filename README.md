@@ -14,7 +14,7 @@ Check out the configuration reference at https://huggingface.co/docs/hub/spaces-
 
 ## Deploy on Streamlit Community Cloud
 
-The app uses OpenCV through Ultralytics. Streamlit Community Cloud needs the system package `libgl1` to load OpenCV; this is declared in `packages.txt` at the repository root. Commit and push that file along with `requirements.txt`, then redeploy the app.
+The app uses OpenCV through Ultralytics. Streamlit Community Cloud needs the system packages `libgl1` and `libglib2.0-0` to load OpenCV; these are declared in `packages.txt` at the repository root. Commit and push that file along with `requirements.txt`, then redeploy the app.
 
 ## Run locally
 
